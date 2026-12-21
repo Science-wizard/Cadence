@@ -1,0 +1,109 @@
+% 8T SRAM Project Report — LaTeX template (pdflatex 8T_SRAM_Report.tex)
+% Mirrors 8T_SRAM_Report.md. Replace bracketed fields before submission.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,booktabs,array,hyperref,xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue}
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Design and Analysis of Low-Power 8-Transistor SRAM Cell
+with Improved Read Stability, Write Ability and Leakage}\\[6pt]
+{\large Project Report --- \textit{[Student Name, Register No., Institution]}}\\[4pt]
+CMOS 180\,nm \quad V\textsubscript{DD}=1.8\,V \quad Cadence Virtuoso / Spectre Flow\\[4pt]
+\textit{[Guide Name]} \qquad \textit{[Date]}
+\end{center}
+
+\begin{abstract}
+The conventional 6T SRAM cell suffers a sizing conflict between read stability
+(cell ratio) and write ability (pull-up ratio) on a single access transistor.
+This project designs an 8T SRAM cell---a 6T storage core plus a decoupled
+2-transistor read port on a separate read bitline---eliminating read disturb
+by construction (read SNM equals hold SNM) and freeing read/write sizing.
+The cell and periphery are designed via a complete Cadence analog flow
+(schematic, Spectre simulation, SNM/write/read margins, PVT/Monte Carlo,
+layout, DRC/LVS/PEX) and integrated via an RTL-to-GDS digital flow
+(Verilog, synthesis, STA, place-and-route, formal equivalence, DFT/MBIST).
+\end{abstract}
+
+\section{Introduction}
+SRAM is the dominant on-chip cache memory. In a 6T cell, read current flows
+through the access device into the storage node, degrading read SNM to
+$\sim$60--65\% of hold SNM and limiting $V_{DD,\min}$. The 8T cell adds
+read-access (RA) and read-driver (RD) devices on a separate single-ended
+read bitline RBL; the read path touches the stored node only through RD's
+gate, so read disturb is impossible and RD/RA sizing is independent.
+
+\section{Specifications: Existing $\rightarrow$ Improved}
+Existing 6T: read-limited $V_{DD,\min}\approx$1.0--1.2\,V (180\,nm); read delay
+150--250\,ps; WTV 200--300\,mV; CR/PR sizing conflict. Improved 8T targets:
+read SNM $\geq$95\% of hold; $V_{DD,\min}$ 100--200\,mV lower; read time
+$<$120\,ps to 100\,mV (TT); write flip $<$300\,ps; hold SNM $\geq$350\,mV
+@1.8\,V; area $\leq$1.5$\times$ 6T. (Full tables: project \texttt{docs/01\_specifications.md}.)
+
+\section{Tools}
+Cadence Virtuoso (schematic/layout), Spectre/ADE (simulation), Calibre
+(DRC/LVS/PEX), Quantus (extraction), Xcelium/Verilator (RTL sim),
+Genus/Design Compiler (synthesis), Tempus/PrimeTime (STA),
+Innovus (place-and-route), JasperGold/Conformal (formal), Tessent (DFT),
+Voltus (power). Tool-to-step mapping in \texttt{docs/02\_tools.md}.
+
+\section{Design Flows}
+\textbf{Analog:} spec/sizing $\rightarrow$ Virtuoso schematic $\rightarrow$
+Spectre pre-layout (DC/transient/leakage) $\rightarrow$ SNM/write/read margins
+$\rightarrow$ sense-amp/write-driver $\rightarrow$ PVT + Monte Carlo
+$\rightarrow$ layout $\rightarrow$ DRC/LVS/PEX $\rightarrow$ post-layout
+sign-off and macro export. \textbf{Digital:} RTL $\rightarrow$ lint/sim
+$\rightarrow$ formal $\rightarrow$ synthesis + equivalence $\rightarrow$ STA
+$\rightarrow$ place-and-route $\rightarrow$ post-route STA/power $\rightarrow$
+scan/MBIST $\rightarrow$ DRC/LVS sign-off. (Details: \texttt{docs/03,04}.)
+
+\section{Schematic, Sizing and Operation}
+Storage core: PU0/PD0 and PU1/PD1 cross-coupled inverters (nodes Q/QB);
+write access AX0/AX1 gated by WL; read port RA (gate RWL) in series with RD
+(gate Q) between RBL and VSS. Sizing (W/L \textmu m): PU 0.18/0.18,
+PD 0.36/0.18, AX 0.27/0.18, RA 0.18/0.18, RD 0.36/0.18. Hold: WL=RWL=0.
+Write: differential WBL/WBLB + WL pulse overpowers PU. Read: precharge RBL,
+pulse RWL; RBL discharges iff Q=1; Q undisturbed. SNM by butterfly/VTC method.
+
+\section{Layout}
+Abuttable bitcell (4-side tiling), shared diffusions, dummy edge cells,
+well taps/guard rings, common-centroid sense-amp pair. DRC/LVS clean before
+PEX; post-layout simulation on extracted netlist.
+
+\section{Results}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Metric & 6T baseline & 8T target & Measured \\
+\midrule
+Hold SNM @1.8V & 350--450 mV & $\geq$350 mV & \textit{[fill]} \\
+Read SNM & 60--65\% hold & $\geq$95\% hold & \textit{[fill]} \\
+Read time & 150--250 ps & $<$120 ps & \textit{[fill]} \\
+Write time & --- & $<$300 ps & \textit{[fill]} \\
+VDDmin & 1.0--1.2 V & 100--200 mV lower & \textit{[fill]} \\
+Cell area & 1.0$\times$ & $\leq$1.5$\times$ & \textit{[fill]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+PVT (5 corners $\times$ 3 VDD $\times$ 3 T), Monte Carlo (1000+ trials:
+$\sigma$/yield), power/leakage, pre- vs post-layout deltas, and digital-flow
+results (lint/sim PASS, STA slack, equivalence proven, DRC/LVS clean) ---
+\textit{[insert lab-measured tables here, mirroring report \S7]}.
+
+\section{Conclusion}
+The 8T cell removes the 6T read/write sizing conflict, eliminates read
+disturb by construction, and lowers functional $V_{DD,\min}$ at a quantified
+$\sim$1.4$\times$ area cost, verified through complete analog and digital
+Cadence flows. Future work: FinFET scaling, near-threshold assists, sleep
+power gating, and silicon correlation.
+
+\begin{thebibliography}{9}
+\bibitem{seok} M.~Seok et al., SRAM challenges and techniques (low-voltage memory literature).
+\bibitem{zhang} K.~Zhang et al., \textit{Embedded Memories for Nano-Scale VLSI Systems}, Springer.
+\bibitem{rabaey} J.~Rabaey et al., \textit{Digital Integrated Circuits} (SNM/CR/PR analysis).
+\bibitem{weste} N.~Weste, D.~Harris, \textit{CMOS VLSI Design} (SRAM chapter).
+\bibitem{cadence} Cadence Virtuoso/Spectre, Mentor Calibre flow documentation.
+\end{thebibliography}
+
+\end{document}

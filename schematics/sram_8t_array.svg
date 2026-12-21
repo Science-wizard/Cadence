@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" font-family="monospace" font-size="14">
+  <rect width="960" height="560" fill="#ffffff"/>
+  <text x="30" y="32" font-size="20" font-weight="bold">8T SRAM Array — Top-Level Block Diagram (64 x 16 reference)</text>
+
+  <!-- Digital periphery top -->
+  <rect x="40" y="70" width="880" height="90" fill="#eef6ff" stroke="black" stroke-width="2"/>
+  <text x="60" y="95" font-weight="bold">DIGITAL PERIPHERY (synthesised — docs/04_digital_flow.md)</text>
+  <text x="60" y="120" font-size="13">addr → IO regs → Controller FSM (idle/precharge/access/sense/done)</text>
+  <text x="60" y="142" font-size="13">Row decoder (one-hot WL / RWL) · Column mux · MBIST controller</text>
+
+  <!-- Array -->
+  <rect x="140" y="190" width="560" height="230" fill="#fff8e6" stroke="black" stroke-width="2"/>
+  <text x="160" y="215" font-weight="bold">8T BITCELL ARRAY (analog hard macro — docs/03_analog_flow.md)</text>
+  <text x="160" y="240" font-size="13">64 rows (WL/RWL) x 16 columns (WBL/WBLB write, RBL read)</text>
+  <!-- grid -->
+  <g stroke="#ccc" stroke-width="1">
+    <line x1="160" y1="270" x2="680" y2="270"/><line x1="160" y1="305" x2="680" y2="305"/>
+    <line x1="160" y1="340" x2="680" y2="340"/><line x1="160" y1="375" x2="680" y2="375"/>
+    <line x1="260" y1="255" x2="260" y2="410"/><line x1="360" y1="255" x2="360" y2="410"/>
+    <line x1="460" y1="255" x2="460" y2="410"/><line x1="560" y1="255" x2="560" y2="410"/>
+  </g>
+  <text x="175" y="290" font-size="12">8T</text><text x="275" y="290" font-size="12">8T</text><text x="375" y="290" font-size="12">8T</text>
+  <text x="175" y="330" font-size="12">8T</text><text x="375" y="330" font-size="12">8T</text><text x="575" y="330" font-size="12">8T</text>
+  <text x="160" y="405" font-size="12" fill="#555">Each cell: see sram_8t_cell.svg (PU0/PU1 PD0/PD1 AX0/AX1 RA RD)</text>
+
+  <!-- Analog columns right -->
+  <rect x="740" y="190" width="180" height="230" fill="#ffeef2" stroke="black" stroke-width="2"/>
+  <text x="755" y="215" font-weight="bold">ANALOG COLUMNS</text>
+  <text x="755" y="242" font-size="12">Write drivers</text>
+  <text x="755" y="265" font-size="12">(full-swing WBL/WBLB)</text>
+  <text x="755" y="295" font-size="12">RBL precharge</text>
+  <text x="755" y="325" font-size="12">Sense amplifiers</text>
+  <text x="755" y="348" font-size="12">(offset &lt;30 mV)</text>
+  <text x="755" y="378" font-size="12">Column mux → dout</text>
+
+  <!-- labels -->
+  <text x="40" y="265" font-size="12">WL[63:0] →</text>
+  <text x="40" y="290" font-size="12">RWL[63:0] →</text>
+  <text x="160" y="450" font-size="12">VDD / VSS rails · well taps · guard rings</text>
+  <text x="40" y="490" font-size="13">Clock: single clk for FSM/IO · Array is combinational-access (precharge/access/sense phases)</text>
+  <text x="40" y="515" font-size="13">Integration: analog macro (GDS/LEF/liberty) + digital P&amp;R netlist → top-level DRC/LVS (docs/04 Step 9)</text>
+</svg>

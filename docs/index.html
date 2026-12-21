@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8T SRAM — Interactive Cadence Project | Live Simulations</title>
+<meta name="description" content="Interactive 8-Transistor SRAM cell: live schematic simulator, animated write/read waveforms, SNM butterfly lab, array visualizer, analog + digital Cadence flows, specs and report.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top"><span class="logo">8T</span><span>SRAM <em>Cadence Project</em></span></a>
+  <nav>
+    <a href="#cell">Live Cell</a><a href="#waveform">Waveform</a><a href="#snm">SNM Lab</a>
+    <a href="#array">Array</a><a href="#flows">Flows</a><a href="#specs">Specs</a><a href="#report">Report</a>
+    <a class="gh" href="https://github.com/Science-wizard/Cadence" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <p class="eyebrow">● LIVE INTERACTIVE PROJECT — TEACH IT ON SCREEN</p>
+    <h1>The 8-Transistor<br><span>SRAM Cell,</span><br>brought to life.</h1>
+    <p class="lede">Press buttons, watch transistors switch, see the read bitline discharge —
+      and understand <strong>why 8T never disturbs the stored bit</strong>, while a 6T cell can.
+      Built with the full Cadence analog + digital flow.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#cell">▶ Start the live simulation</a>
+      <a class="btn" href="#waveform">Watch the waveform</a>
+      <a class="btn ghost" href="https://github.com/Science-wizard/Cadence" target="_blank" rel="noopener">View source on GitHub</a>
+    </div>
+    <div class="chips">
+      <span class="chip">8 transistors</span><span class="chip">0 read disturb</span>
+      <span class="chip">Read SNM = Hold SNM</span><span class="chip">180 nm · 1.8 V</span>
+      <span class="chip">Virtuoso + Spectre + RTL→GDS</span>
+    </div>
+    <div class="hero-cards">
+      <div class="mini"><b id="stat-snm">≈410 mV</b><span>Hold SNM @1.8 V (model)</span></div>
+      <div class="mini"><b>−100…−200 mV</b><span>Lower V<sub>DDmin</sub> vs 6T</span></div>
+      <div class="mini"><b>≈1.4×</b><span>6T area (the only cost)</span></div>
+      <div class="mini"><b>9 steps ×2</b><span>Analog + digital flows</span></div>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="orbit o1"></div><div class="orbit o2"></div>
+    <div class="core">8T<br><small>Q · QB<br>RBL</small></div>
+  </div>
+</section>
+
+<main>
+<!-- ============ LIVE CELL ============ -->
+<section id="cell" class="section">
+  <p class="eyebrow">LAB 01 — LIVE CELL SIMULATOR</p>
+  <h2>Touch the schematic. <span>Make it think.</span></h2>
+  <p class="sub">Write a bit, hold it, then read it. Watch which of the 8 transistors are ON (glowing),
+    how Q/QB are always complements, and how RBL only discharges when the stored bit is 1.
+    <strong>Try reading while Q = 0 — the storage nodes don't even flinch. That's the whole point of 8T.</strong></p>
+
+  <div class="lab-grid">
+    <div class="card schematic-card">
+      <svg id="cellSvg" viewBox="0 0 920 560" role="img" aria-label="Interactive 8T SRAM schematic">
+        <!-- rails -->
+        <line x1="150" y1="58" x2="545" y2="58" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+        <text x="555" y="64" class="svg-label gold" font-weight="bold">VDD 1.8V</text>
+        <line x1="150" y1="302" x2="700" y2="302" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+        <text x="710" y="308" class="svg-label sky" font-weight="bold">VSS</text>
+
+        <!-- PU0 / PU1 -->
+        <line x1="200" y1="58" x2="200" y2="84" stroke="#e2e8f0" stroke-width="3"/>
+        <rect id="t-PU0" class="trans" x="172" y="84" width="56" height="52"/>
+        <text x="186" y="106" class="svg-tname">PU0</text><text x="184" y="124" class="svg-tsub">PMOS</text>
+        <line x1="200" y1="136" x2="200" y2="250" stroke="#e2e8f0" stroke-width="3"/>
+
+        <line x1="470" y1="58" x2="470" y2="84" stroke="#e2e8f0" stroke-width="3"/>
+        <rect id="t-PU1" class="trans" x="442" y="84" width="56" height="52"/>
+        <text x="456" y="106" class="svg-tname">PU1</text><text x="454" y="124" class="svg-tsub">PMOS</text>
+        <line x1="470" y1="136" x2="470" y2="250" stroke="#e2e8f0" stroke-width="3"/>
+
+        <!-- Q QB nodes -->
+        <circle id="node-Q" class="node" cx="200" cy="186" r="17"/><text id="node-Q-txt" x="200" y="192" class="node-txt">Q</text>
+        <circle id="node-QB" class="node" cx="470" cy="186" r="19"/><text id="node-QB-txt" x="470" y="192" class="node-txt">QB</text>
+
+        <!-- cross coupling -->
+        <path d="M200 186 L118 186 L118 238 L172 238" fill="none" stroke="#f472b6" stroke-width="2.5"/>
+        <path d="M470 186 L552 186 L552 238 L498 238" fill="none" stroke="#f472b6" stroke-width="2.5"/>
+        <text x="30" y="170" class="svg-note pink">cross-coupled</text>
+        <text x="30" y="188" class="svg-note pink">inverter pair</text>
+
+        <!-- PD0 / PD1 -->
+        <rect id="t-PD0" class="trans" x="172" y="232" width="56" height="52"/>
+        <text x="186" y="254" class="svg-tname">PD0</text><text x="184" y="272" class="svg-tsub">NMOS</text>
+        <line x1="200" y1="284" x2="200" y2="302" stroke="#e2e8f0" stroke-width="3"/>
+        <rect id="t-PD1" class="trans" x="442" y="232" width="56" height="52"/>
+        <text x="456" y="254" class="svg-tname">PD1</text><text x="456" y="272" class="svg-tsub">NMOS</text>
+        <line x1="470" y1="284" x2="470" y2="302" stroke="#e2e8f0" stroke-width="3"/>
+
+        <!-- AX0 / AX1 -->
+        <rect id="t-AX0" class="trans amber" x="86" y="232" width="56" height="52"/>
+        <text x="100" y="254" class="svg-tname">AX0</text><text x="98" y="272" class="svg-tsub">NMOS</text>
+        <line x1="142" y1="258" x2="172" y2="258" stroke="#e2e8f0" stroke-width="3"/>
+        <line x1="30" y1="258" x2="86" y2="258" stroke="#e2e8f0" stroke-width="3"/>
+        <text x="18" y="248" class="svg-label">WBL</text>
+
+        <rect id="t-AX1" class="trans amber" x="528" y="232" width="56" height="52"/>
+        <text x="542" y="254" class="svg-tname">AX1</text><text x="540" y="272" class="svg-tsub">NMOS</text>
+        <line x1="498" y1="258" x2="528" y2="258" stroke="#e2e8f0" stroke-width="3"/>
+        <line x1="584" y1="258" x2="642" y2="258" stroke="#e2e8f0" stroke-width="3"/>
+        <text x="650" y="263" class="svg-label">WBLB</text>
+
+        <!-- WL bus -->
+        <line x1="114" y1="284" x2="114" y2="392" stroke="#f59e0b" stroke-width="2.5"/>
+        <line x1="556" y1="284" x2="556" y2="392" stroke="#f59e0b" stroke-width="2.5"/>
+        <line x1="114" y1="392" x2="556" y2="392" stroke="#f59e0b" stroke-width="2.5"/>
+        <rect id="wl-pill" class="pill-bg" x="285" y="378" width="100" height="28" rx="14"/>
+        <text x="304" y="397" class="svg-label gold" font-weight="bold">WL · <tspan id="wl-state">0</tspan></text>
+
+        <!-- Read port -->
+        <rect x="588" y="330" width="252" height="205" rx="14" fill="rgba(167,139,250,.08)" stroke="#8b5cf6" stroke-dasharray="7 5"/>
+        <text x="606" y="356" class="svg-label violet" font-weight="bold">DECOUPLED READ PORT</text>
+        <line x1="610" y1="370" x2="770" y2="370" stroke="#c4b5fd" stroke-width="3"/>
+        <text x="782" y="375" class="svg-label violet">RBL</text>
+        <line x1="690" y1="370" x2="690" y2="384" stroke="#e2e8f0" stroke-width="3"/>
+        <rect id="t-RA" class="trans violet-t" x="662" y="384" width="56" height="48"/>
+        <text x="678" y="406" class="svg-tname">RA</text><text x="674" y="423" class="svg-tsub">NMOS</text>
+        <line x1="690" y1="432" x2="690" y2="452" stroke="#e2e8f0" stroke-width="3"/>
+        <circle cx="690" cy="442" r="4" fill="#e2e8f0"/><text x="702" y="447" class="svg-sub">node X</text>
+        <rect id="t-RD" class="trans violet-t" x="662" y="452" width="56" height="48"/>
+        <text x="678" y="474" class="svg-tname">RD</text><text x="674" y="491" class="svg-tsub">NMOS</text>
+        <text x="608" y="398" class="svg-sub">gate=RWL</text>
+        <text x="726" y="470" class="svg-sub">gate=Q</text>
+        <text x="606" y="520" class="svg-note violet">RBL → RA → RD → VSS only</text>
+        <text x="606" y="538" class="svg-note">never touches Q/QB except RD gate</text>
+
+        <!-- RWL -->
+        <line x1="662" y1="408" x2="596" y2="408" stroke="#a78bfa" stroke-width="2.5"/>
+        <line x1="596" y1="408" x2="596" y2="392" stroke="#a78bfa" stroke-width="2.5"/>
+      </svg>
+
+      <div class="transistor-strip" id="transistorStrip"></div>
+    </div>
+
+    <div class="side-col">
+      <div class="card controls">
+        <h3>🎛️ Drive the cell</h3>
+        <div class="btn-grid">
+          <button class="btn primary" id="btn-write1">Write <b>1</b></button>
+          <button class="btn" id="btn-write0">Write <b>0</b></button>
+          <button class="btn violet" id="btn-precharge">Precharge RBL</button>
+          <button class="btn violet" id="btn-read">READ (pulse RWL)</button>
+          <button class="btn gold wide" id="btn-tour">▶ Guided tour — teach me in 10 seconds</button>
+        </div>
+        <div class="signal-row">
+          <span class="sig" id="sig-WL">WL 0</span><span class="sig" id="sig-WBL">WBL —</span>
+          <span class="sig" id="sig-WBLB">WBLB —</span><span class="sig" id="sig-RWL">RWL 0</span>
+        </div>
+      </div>
+
+      <div class="card readout">
+        <div class="read-cell"><span>Stored Q</span><b id="ro-q">?</b><small id="ro-qv">— V</small></div>
+        <div class="read-cell"><span>QB</span><b id="ro-qb">?</b><small id="ro-qbv">— V</small></div>
+        <div class="read-cell"><span>RBL</span><b id="ro-rbl">1.80</b><small>volts</small>
+          <div class="bar"><i id="rbl-bar"></i></div></div>
+        <div class="read-cell sense"><span>Sense-amp says</span><b id="ro-sense">—</b><small>after READ</small></div>
+      </div>
+
+      <div class="card narrate"><h3>💬 What's happening?</h3><p id="narrate">Press <b>Write 1</b> to begin. WL goes high, AX0/AX1 overpower the pull-ups, and the cross-coupled pair flips. Q becomes 1, QB becomes 0 — and stays there even when WL goes back low.</p></div>
+    </div>
+  </div>
+
+  <div class="three">
+    <div class="card step"><span>01 · WRITE</span><h3>WL = 1, drive WBL/WBLB</h3><p>AX0/AX1 connect the bitlines to Q/QB and overpower PU0/PU1. The latch flips — then WL↓ locks the new bit in with no power to spare.</p></div>
+    <div class="card step"><span>02 · HOLD</span><h3>WL = RWL = 0</h3><p>The cross-coupled inverters feed each other forever. Q and QB sit at opposite rails and regenerate against noise. This is why it's called <em>static</em>.</p></div>
+    <div class="card step"><span>03 · READ</span><h3>RWL = 1, RBL precharged</h3><p>Q=1 → RD on → RBL discharges through RA+RD → sense amp reads “1”. Q=0 → RD off → RBL stays high. Q is untouched — <strong>zero read disturb</strong>.</p></div>
+  </div>
+</section>
+
+<!-- ============ WAVEFORM ============ -->
+<section id="waveform" class="section alt">
+  <p class="eyebrow">LAB 02 — TRANSIENT WAVEFORM</p>
+  <h2>Watch it happen <span>over time.</span></h2>
+  <p class="sub">One full story on a single clock of your eyes: <b>write 1 → hold → read → write 0 → hold → read</b>.
+    Press play and follow the phase banner. Drag the scrubber to anywhere and teach from that instant.</p>
+  <div class="card">
+    <div class="wave-head">
+      <button class="btn primary" id="wave-play">▶ Play</button>
+      <button class="btn" id="wave-restart">↺ Restart</button>
+      <label>Speed <select id="wave-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+      <span class="phase-pill" id="wave-phase">Ready — press Play</span>
+      <span class="mono" id="wave-time">t = 0 ns</span>
+    </div>
+    <canvas id="waveCanvas" width="1080" height="380" aria-label="Animated SRAM transient waveforms"></canvas>
+    <input type="range" id="wave-scrub" min="0" max="200" value="0" step="0.5" aria-label="Scrub waveform time">
+    <div class="legend"><span><i class="sw wl"></i>WL</span><span><i class="sw q"></i>Q (stored)</span><span><i class="sw rwl"></i>RWL</span><span><i class="sw rbl"></i>RBL</span><span><i class="sw wbl"></i>WBL/WBLB</span></div>
+    <p class="note" id="wave-note">Notice the instant Q flips inside the WL pulse — and that during both RWL pulses, Q stays perfectly flat. In a 6T cell it would wobble (and risk flipping).</p>
+  </div>
+</section>
+
+<!-- ============ SNM ============ -->
+<section id="snm" class="section">
+  <p class="eyebrow">LAB 03 — STABILITY LAB (SNM BUTTERFLY)</p>
+  <h2>How much noise <span>can the bit survive?</span></h2>
+  <p class="sub">The butterfly curve sizes the largest noise square the latch tolerates before flipping.
+    Drag the sliders: lower V<sub>DD</sub> shrinks every margin; a stronger pull-down (cell ratio) protects the 6T read —
+    but the <b>8T read curve is the hold curve</b>. That gap is the project.</p>
+  <div class="lab-grid snm-grid">
+    <div class="card"><canvas id="snmCanvas" width="640" height="520"></canvas>
+      <div class="legend"><span><i class="sw q"></i>Hold (both cells)</span><span><i class="sw rbl"></i>6T read (degraded)</span><span><i class="sw wl"></i>Largest inscribed square</span></div>
+      <p class="note">Behavioural compact model for teaching. Sign-off numbers come from Spectre (<a href="https://github.com/Science-wizard/Cadence/blob/main/analog/tb_snm.sp" target="_blank" rel="noopener">tb_snm.sp</a>) with the real PDK.</p>
+    </div>
+    <div class="side-col">
+      <div class="card controls">
+        <h3>🎚️ Design knobs</h3>
+        <label class="slider">Supply V<sub>DD</sub> <b id="v-vdd">1.80 V</b><input type="range" id="snm-vdd" min="0.8" max="1.8" step="0.05" value="1.8"></label>
+        <label class="slider">Cell ratio CR = PD/AX <b id="v-cr">1.33</b><input type="range" id="snm-cr" min="1.0" max="2.2" step="0.01" value="1.33"></label>
+        <label class="slider">Pull-up ratio PR = PU/AX <b id="v-pr">0.67</b><input type="range" id="snm-pr" min="0.4" max="1.0" step="0.01" value="0.67"></label>
+        <div class="snm-results">
+          <div><span>Hold SNM</span><b id="snm-hold">—</b></div>
+          <div class="good"><span>8T read SNM</span><b id="snm-8t">—</b></div>
+          <div class="bad"><span>6T read SNM</span><b id="snm-6t">—</b></div>
+        </div>
+        <p class="note" id="snm-verdict">At 1.8 V the 8T read keeps 100% of hold margin; the 6T loses roughly a third.</p>
+      </div>
+      <div class="card narrate"><h3>💬 Teach this slide</h3><p><b>One access transistor, two masters (6T):</b> AX must be weak for read stability (CR↑) yet strong to write over the pull-up (PR↓). The 8T cell ends the argument — read sizing (RD/RA) is chosen freely, storage sizing is chosen for hold+write.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARRAY ============ -->
+<section id="array" class="section alt">
+  <p class="eyebrow">LAB 04 — ARRAY VISUALIZER</p>
+  <h2>Scale it up: <span>an 8 × 8 memory.</span></h2>
+  <p class="sub">Real SRAM is millions of these cells sharing wordlines and bitlines. Click cells to select an address,
+    write patterns, then read a whole row back through the sense amplifiers.</p>
+  <div class="card">
+    <div class="array-controls">
+      <button class="btn primary" data-fill="1">Fill with 1s</button>
+      <button class="btn" data-fill="0">Fill with 0s</button>
+      <button class="btn" data-fill="checker">Checkerboard</button>
+      <button class="btn violet" id="array-read">Read selected row →</button>
+      <span class="mono" id="array-status">Click a cell, or fill the array then read row 0.</span>
+    </div>
+    <div id="arrayGrid" class="array-grid" role="grid" aria-label="8 by 8 SRAM array"></div>
+    <div class="legend"><span><i class="sw q"></i>stored 1</span><span><i class="sw rbl"></i>stored 0</span><span><i class="sw wl"></i>selected (click)</span></div>
+  </div>
+</section>
+
+<!-- ============ COMPARE ============ -->
+<section id="compare" class="section">
+  <p class="eyebrow">6T vs 8T — THE HEADLINE COMPARISON</p>
+  <h2>Same latch. <span>Smarter read.</span></h2>
+  <div class="card table-wrap"><table>
+    <thead><tr><th>Aspect</th><th>6T (existing)</th><th>8T (this project)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Read disturb</b></td><td>Read current flows through Q — can flip the bit ⚠️</td><td class="good">Impossible by construction ✓</td></tr>
+      <tr><td><b>Read SNM</b></td><td>~60–65% of hold</td><td class="good">= hold SNM (100%)</td></tr>
+      <tr><td><b>Sizing conflict</b></td><td>One AX for CR (read) + PR (write)</td><td class="good">Removed — independent ports</td></tr>
+      <tr><td><b>V<sub>DDmin</sub></b></td><td>Read-limited (higher)</td><td class="good">100–200 mV lower</td></tr>
+      <tr><td><b>Read speed</b></td><td>Coupled to stability sizing</td><td class="good">RD/RA sized for speed alone</td></tr>
+      <tr><td><b>Area</b></td><td>1.0×</td><td>~1.4× (the only cost)</td></tr>
+      <tr><td><b>Bitlines / column</b></td><td>2 (shared R/W)</td><td>3 (WBL/WBLB + RBL)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ SPECS ============ -->
+<section id="specs" class="section alt">
+  <p class="eyebrow">EXISTING SPEC → IMPROVED SPEC</p>
+  <h2>What we had. <span>What 8T improves.</span></h2>
+  <p class="sub">Baseline: UMC/TSMC 180 nm, 1.8 V, −40…125 °C. Full acceptance criteria live in
+    <a href="https://github.com/Science-wizard/Cadence/blob/main/docs/01_specifications.md" target="_blank" rel="noopener">docs/01_specifications.md</a>.</p>
+  <div class="three">
+    <div class="card"><span class="tag">IMPROVED</span><h3>Read stability</h3><p>RSNM from ~62% → <b>≥95% of hold SNM</b>. No read upset in 1000s of Monte-Carlo trials at V<sub>DDmin</sub>.</p></div>
+    <div class="card"><span class="tag">IMPROVED</span><h3>Read delay −30%+</h3><p>Independent RD/RA sizing: RBL to 100 mV in <b>&lt;120 ps</b> (TT) vs 150–250 ps for a stability-sized 6T.</p></div>
+    <div class="card"><span class="tag">IMPROVED</span><h3>Write margin</h3><p>AX/PU optimised without read duty: WTV <b>≥250 mV @1.62 V</b>, flip &lt;300 ps TT.</p></div>
+    <div class="card"><span class="tag">IMPROVED</span><h3>V<sub>DDmin</sub></h3><p>Read upset eliminated → functional floor drops <b>100–200 mV</b>; write/hold now set the limit.</p></div>
+    <div class="card"><span class="tag">KEPT ≤ BASELINE</span><h3>Leakage / bit</h3><p>Gated RBL precharge; optional sleep header gives <b>≥5×</b> standby reduction.</p></div>
+    <div class="card"><span class="tag">ACCEPTED COST</span><h3>Area ~1.4×</h3><p>+2 transistors and one extra column track — quantified in layout, repaid by yield at low V<sub>DD</sub>.</p></div>
+  </div>
+</section>
+
+<!-- ============ FLOWS ============ -->
+<section id="flows" class="section">
+  <p class="eyebrow">THE CADENCE FLOWS — STEP BY STEP</p>
+  <h2>Two flows. <span>One chip.</span></h2>
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="analog" role="tab">⚙️ Analog flow</button>
+    <button class="tab" data-tab="digital" role="tab">💻 Digital flow</button>
+  </div>
+  <div id="flow-analog" class="flow-panel active">
+    <ol class="steps">
+      <li><b>Spec &amp; sizing plan</b><span>PR ≤0.7 · CR ≥1.33 · W<sub>RD</sub> ≥2·W<sub>RA</sub></span></li>
+      <li><b>Virtuoso schematic</b><span>8 devices, Check &amp; Save, LVS vs golden netlist</span></li>
+      <li><b>Spectre pre-layout sim</b><span>DC · write/read/hold transients · leakage</span></li>
+      <li><b>Margins</b><span>SNM butterfly · write-trip · ΔRBL read — iterate sizing</span></li>
+      <li><b>Periphery</b><span>Sense amp · write driver · precharge · column slice</span></li>
+      <li><b>PVT + Monte Carlo</b><span>5 corners × 3 VDD × 3 temps · 1000+ MC trials</span></li>
+      <li><b>Custom layout</b><span>Abuttable bitcell · matching · guard rings</span></li>
+      <li><b>DRC / LVS / PEX</b><span>Calibre clean → Quantus extraction</span></li>
+      <li><b>Post-layout sign-off</b><span>Re-simulate extracted netlist → export macro (GDS/LEF)</span></li>
+    </ol>
+    <p class="note">Full checklist: <a href="https://github.com/Science-wizard/Cadence/blob/main/docs/03_analog_flow.md" target="_blank" rel="noopener">docs/03_analog_flow.md</a></p>
+  </div>
+  <div id="flow-digital" class="flow-panel">
+    <ol class="steps">
+      <li><b>RTL design</b><span>Verilog decoder/FSM/mux around the hard macro</span></li>
+      <li><b>Lint + functional sim</b><span>SpyGlass · Xcelium/Verilator — this site's array is its model</span></li>
+      <li><b>Formal properties</b><span>Read-after-write consistency, protocol asserts</span></li>
+      <li><b>Logic synthesis</b><span>Genus/DC/Yosys → netlist + equivalence proof</span></li>
+      <li><b>Static timing</b><span>Multi-corner setup/hold closure</span></li>
+      <li><b>Place &amp; route</b><span>Innovus: macro fixed · CTS · routing → GDS</span></li>
+      <li><b>Post-route verify</b><span>Formal ≡ · extracted STA · power (Voltus)</span></li>
+      <li><b>DFT / MBIST</b><span>Scan on periphery · March-C on the array</span></li>
+      <li><b>Sign-off</b><span>Top-level DRC/LVS clean</span></li>
+    </ol>
+    <p class="note">Full checklist: <a href="https://github.com/Science-wizard/Cadence/blob/main/docs/04_digital_flow.md" target="_blank" rel="noopener">docs/04_digital_flow.md</a></p>
+  </div>
+
+  <div class="three tools">
+    <div class="card"><h3>🛠️ Analog tools</h3><p>Virtuoso · Spectre/ADE · Calibre · Quantus/StarRC · Voltus</p></div>
+    <div class="card"><h3>💻 Digital tools</h3><p>Xcelium · Genus · Tempus · Innovus · JasperGold · Tessent</p></div>
+    <div class="card"><h3>🐍 Open / script tools</h3><p>Python SNM + sizing sweep · ngspice · Icarus/Yosys/OpenROAD · KLayout</p></div>
+  </div>
+</section>
+
+<!-- ============ REPORT / FILES ============ -->
+<section id="report" class="section alt">
+<p class="eyebrow">REPORT &amp; SOURCE</p>
+<h2>Everything, <span>open in the repo.</span></h2>
+<div class="three">
+  <a class="card link-card" href="https://github.com/Science-wizard/Cadence/blob/main/report/8T_SRAM_Report.md" target="_blank" rel="noopener"><span>📄 FULL REPORT</span><h3>8T_SRAM_Report.md</h3><p>Abstract → specs → flows → schematic → layout → results → viva Q&amp;A. LaTeX version alongside for PDF submission.</p></a>
+  <a class="card link-card" href="https://github.com/Science-wizard/Cadence/blob/main/schematics/sram_8t_cell.svg" target="_blank" rel="noopener"><span>✏️ SCHEMATICS</span><h3>Cell + array diagrams</h3><p>SVG schematics, pin lists and sizing tables — the exact netlist to redraw in Virtuoso.</p></a>
+  <a class="card link-card" href="https://github.com/Science-wizard/Cadence/tree/main/analog" target="_blank" rel="noopener"><span>⚡ NETLISTS &amp; RTL</span><h3>SPICE + Verilog</h3><p><span class="mono">analog/sram_8t_cell.sp</span> testbenches, <span class="mono">digital/sram_8t_array.v</span> with testbench — run them today.</p></a>
+</div>
+<div class="card code-card">
+  <div class="code-head"><span>Run it yourself</span><button class="btn small" id="copy-cmd">Copy</button></div>
+<pre id="run-cmd"># Python verification (no EDA licence needed)
+python3 verification/snm_calculator.py
+python3 verification/sizing_sweep.py
+
+# RTL functional sim (Icarus Verilog)
+iverilog -o sim.vvp digital/sram_8t_array.v digital/tb_sram_8t.v &amp;&amp; vvp sim.vvp
+
+# Analog sim: open analog/sram_8t_cell.sp + tb_*.sp in Cadence Spectre / ngspice</pre>
+</div>
+</section>
+</main>
+
+<footer>
+  <p><b>8T SRAM — Cadence Project</b> · Interactive teaching site for the 8-Transistor SRAM cell, analog + digital flows on Cadence Virtuoso.</p>
+  <p><a href="https://github.com/Science-wizard/Cadence" target="_blank" rel="noopener">github.com/Science-wizard/Cadence</a> · <a href="#cell">Live cell</a> · <a href="#snm">SNM lab</a> · <a href="#flows">Flows</a></p>
+  <p class="fine">Behavioural web models are for teaching; transistor-level sign-off values come from Spectre with the fab PDK (see repo <span class="mono">analog/</span>).</p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

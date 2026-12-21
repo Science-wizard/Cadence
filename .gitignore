@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.vvp
+sim.vvp
+.DS_Store
+*.log
